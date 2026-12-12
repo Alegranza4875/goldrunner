@@ -1,0 +1,12 @@
+{
+  "appId": "za.co.alegranza.goldrunner",
+  "appName": "GoldRunner",
+  "webDir": "www",
+  "server": {
+    "url": "https://alegranza4875.github.io/goldrunner/",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#0f0d0a"
+  }
+}
