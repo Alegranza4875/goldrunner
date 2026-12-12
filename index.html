@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldRunner</title>
+<meta name="theme-color" content="#0f0d0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f0d0a'/%3E%3Cpath d='M14 44 28 22l10 12 12-16' fill='none' stroke='%23f2c14e' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0d0a;--card:#1a1712;--line:#2c271f;--ink:#f4efe4;--mute:#a59c8b;--gold:#f2c14e;--up:#4cd39a;--down:#ff6b6b;--warn:#ffb547}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
+h2{font-size:17px;font-weight:600;margin:0 0 10px}
+button,input{font:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mute{color:var(--mute)}.up{color:var(--up)}.down{color:var(--down)}.gold{color:var(--gold)}
+.hidden{display:none!important}
+.btn{border:0;border-radius:12px;min-height:46px;padding:10px 14px;font-weight:600;cursor:pointer;background:#2a251d;color:var(--ink)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.gold{background:var(--gold);color:#1a1405}.btn.red{background:#4a1f1f;color:#ffd0d0}
+.btn:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<style>
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 70% at 50% 0%,#3a2c0c 0%,var(--bg) 60%)}
+#login .card{width:100%;max-width:380px;padding:26px}
+#login h1{font-size:38px;line-height:1.05;margin:6px 0 4px;font-weight:700}
+#login label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+#login input{width:100%;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#120f0b;color:var(--ink)}
+#login .row{display:flex;gap:10px;margin-top:18px}#login .row .btn{flex:1}
+#login .link{background:none;border:0;color:var(--gold);padding:8px 0;cursor:pointer;font-size:14px}
+#msg{font-size:14px;margin-top:12px;min-height:20px}
+</style>
+<section id="login">
+  <form class="card" id="loginForm">
+    <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#241d10"/><path d="M14 44 28 22l10 12 12-16" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>GoldRunner</h1>
+    <div class="mute">Your gold day-trader, in your pocket.</div>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <label for="pass">Password</label>
+    <input id="pass" type="password" autocomplete="current-password" minlength="8" required>
+    <div class="row">
+      <button class="btn gold" type="submit" id="signIn">Sign in</button>
+      <button class="btn" type="button" id="signUp">Create account</button>
+    </div>
+    <button class="link" type="button" id="forgot">Forgot password?</button>
+    <div id="msg" class="mute"></div>
+  </form>
+</section>
+
+<!-- APP -->
+<style>
+#app header{position:sticky;top:0;z-index:5;background:rgba(15,13,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#app header .wrap{display:flex;align-items:center;gap:10px;padding:12px 16px}
+#app header b{font-family:"Inter Tight",Inter,sans-serif;font-size:20px}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:#2a251d;color:var(--mute);white-space:nowrap}
+.pill.live{background:#123224;color:var(--up)}.pill.off{background:#3a1a1a;color:var(--down)}.pill.demo{background:#2f260d;color:var(--gold)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.pill.live .dot{animation:pulse 2s infinite}@keyframes pulse{50%{opacity:.3}}
+#logout{margin-left:auto;min-height:38px;padding:6px 12px;font-size:13px}
+#app header .wrap{flex-wrap:wrap}
+@media(max-width:600px){#acct{order:5;flex-basis:100%;text-align:center}#app header b{font-size:18px}}
+.grid{display:grid;gap:14px;margin-top:14px}
+@media(min-width:820px){.grid.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+</style>
+<section id="app" class="hidden">
+<header><div class="wrap">
+  <b>GoldRunner</b><span id="conn" class="pill"><span class="dot"></span>connecting…</span><span id="acct" class="pill demo hidden"></span>
+  <button class="btn" id="logout">Sign out</button>
+</div></header>
+
+<div class="wrap">
+
+<!-- HERO -->
+<style>
+#hero{background:linear-gradient(135deg,#2b210b,#1a1712 60%);border-color:#4a3a14}
+#hero .top{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:flex-end}
+#equity{font-size:clamp(36px,9vw,52px);line-height:1.05;font-weight:700}
+#dayPnl{font-size:20px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+.stats div{font-size:13px;color:var(--mute)}.stats b{display:block;font-size:18px;color:var(--ink);font-weight:600}
+.meter{height:8px;border-radius:9px;background:#2a251d;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--gold)}
+#banner{margin-top:14px;padding:10px 12px;border-radius:10px;background:#3a2a0b;color:var(--warn);font-size:14px}
+</style>
+<div class="card" id="hero">
+  <div class="mute" style="font-size:13px">Equity</div>
+  <div class="top"><span class="big" id="equity">—</span><span id="dayPnl"></span></div>
+  <div id="banner" class="hidden"></div>
+  <div class="stats">
+    <div>Balance<b id="bal">—</b></div>
+    <div>Open trades P&amp;L<b id="floating">—</b></div>
+    <div>Trades today<b id="dayTrades">—</b></div>
+    <div>Best point today<b id="dayPeak">—</b></div>
+    <div>Risk in open trades<b id="openRisk">—</b><div class="meter"><i id="riskBar" style="width:0"></i></div></div>
+  </div>
+</div>
+
+<div class="grid two">
+
+<!-- MARKET -->
+<style>
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.fact{background:#120f0b;border-radius:12px;padding:10px 12px}
+.fact span{display:block;font-size:12px;color:var(--mute)}.fact b{font-weight:600}
+#thinking{margin-top:12px;font-size:14px;background:#120f0b;border-radius:12px;padding:10px 12px;white-space:pre-line;max-height:180px;overflow:auto}
+</style>
+<div class="card">
+  <h2>What the bot sees</h2>
+  <div class="facts">
+    <div class="fact"><span>Gold price</span><b id="price">—</b></div>
+    <div class="fact"><span>Market type</span><b id="regime">—</b></div>
+    <div class="fact"><span>1-hour trend</span><b id="trend">—</b></div>
+    <div class="fact"><span>US dollar (30 min)</span><b id="dollar">—</b></div>
+    <div class="fact"><span>Session</span><b id="session">—</b></div>
+    <div class="fact"><span>News</span><b id="news">—</b></div>
+  </div>
+  <div id="thinking" class="mute">Waiting for the bot…</div>
+</div>
+
+<!-- CONTROLS -->
+<style>
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ctl .wide{grid-column:1/-1}
+#cmdLog{list-style:none;margin:14px 0 0;padding:0;font-size:13px}
+#cmdLog li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+#cmdLog li b{flex:none;width:96px}
+#cmdLog .st{margin-left:auto;flex:none}
+</style>
+<div class="card">
+  <h2>Controls</h2>
+  <div class="ctl">
+    <button class="btn gold wide" id="pauseBtn" data-cmd="pause">Pause new trades</button>
+    <button class="btn" data-cmd="protect">Move to breakeven</button>
+    <button class="btn" data-cmd="closewinners">Bank winners</button>
+    <button class="btn" data-cmd="closelosers">Cut losers</button>
+    <button class="btn" data-cmd="closebuys">Close buys</button>
+    <button class="btn" data-cmd="closesells">Close sells</button>
+    <button class="btn red" data-cmd="closeall">Close everything</button>
+  </div>
+  <ul id="cmdLog"></ul>
+</div>
+
+</div>
+
+<!-- POSITIONS -->
+<style>
+.trades{display:grid;gap:10px}
+.trade{background:#120f0b;border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.trade .side{font-weight:700}.trade .side.buy{color:var(--up)}.trade .side.sell{color:var(--down)}
+.trade .pl{font-size:18px;font-weight:700;text-align:right}
+.trade .sub{font-size:13px;color:var(--mute);grid-column:1/-1}
+.rbar{grid-column:1/-1;position:relative;height:6px;background:#2a251d;border-radius:6px;margin-top:4px}
+.rbar i{position:absolute;top:0;bottom:0;border-radius:6px}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#123224;color:var(--up);margin-left:6px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+</style>
+<div class="card" style="margin-top:14px">
+  <h2>Open trades <span class="mute" id="posCount"></span></h2>
+  <div class="trades" id="positions"><div class="empty">No open trades.</div></div>
+</div>
+
+<!-- HISTORY -->
+<style>
+.sum{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:12px}
+.sum div{font-size:13px;color:var(--mute)}.sum b{display:block;font-size:20px;color:var(--ink)}
+.setups{display:grid;gap:6px;margin-bottom:14px}
+.srow{display:grid;grid-template-columns:90px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:13px}
+.srow .bar{height:10px;border-radius:6px;background:#2a251d;position:relative;overflow:hidden}
+.srow .bar i{position:absolute;top:0;bottom:0;left:50%}
+.srow .v{text-align:right;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:500;padding:6px 8px 6px 0}
+td{padding:8px 8px 8px 0;border-top:1px solid var(--line)}
+td.n{text-align:right;font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td.n{text-align:start}}
+</style>
+<div class="card" style="margin-top:14px">
+  <h2>Closed trades, last 7 days</h2>
+  <div class="sum">
+    <div>Today<b id="hToday">—</b></div>
+    <div>7 days<b id="hWeek">—</b></div>
+    <div>Win rate<b id="hWin">—</b></div>
+    <div>Trades<b id="hCount">—</b></div>
+  </div>
+  <div class="setups" id="setups"></div>
+  <table class="stack"><thead><tr><th>Closed (SA time)</th><th>Setup</th><th>Lots</th><th>How it ended</th><th style="text-align:right">Result</th></tr></thead>
+  <tbody id="history"><tr><td colspan="5" class="empty">No closed trades yet.</td></tr></tbody></table>
+</div>
+
+<p class="mute" style="font-size:12px;margin-top:18px">Demo account. Commands reach the bot within a few seconds while MT5 is running, and expire after 10 minutes if the bot is offline.</p>
+</div>
+</section>
+
+<!-- CONFIRM SHEET -->
+<style>
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;align-items:end;justify-items:center;z-index:20}
+#sheet .card{width:100%;max-width:440px;border-radius:18px 18px 0 0;padding:22px}
+@media(min-width:600px){#sheet{align-items:center}#sheet .card{border-radius:18px}}
+#sheet h2{font-size:20px}#sheet .row{display:flex;gap:10px;margin-top:18px}#sheet .row .btn{flex:1}
+</style>
+<div id="sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="card">
+    <h2 id="sheetTitle"></h2>
+    <div id="sheetText" class="mute"></div>
+    <div class="row"><button class="btn" id="sheetNo">Cancel</button><button class="btn red" id="sheetYes">Yes, do it</button></div>
+  </div>
+</div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const URL_ = "https://kkqhzjfzvvefxrgtfags.supabase.co";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtrcWh6amZ6dnZlZnhyZ3RmYWdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzAyMDcsImV4cCI6MjExMjU0NjIwN30.AIIUQOExUPYOvQYxT2MGUea37Ai9ZyCcnLbm0UWIftM";
+const BOT = "goldrunner";
+const sb = supabase.createClient(URL_, KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = (v, sign) => v == null || isNaN(v) ? "—" : (sign && v > 0 ? "+" : v < 0 ? "−" : "") + "$" + Math.abs(+v).toLocaleString("en-ZA", {minimumFractionDigits:2, maximumFractionDigits:2});
+const cls = v => v > 0 ? "up" : v < 0 ? "down" : "";
+const NAMES = {pause:"Pause", resume:"Resume", protect:"Breakeven", closewinners:"Bank winners", closelosers:"Cut losers", closebuys:"Close buys", closesells:"Close sells", closeall:"Close all"};
+const CONFIRM = {
+  closeall:["Close every trade?","All GoldRunner trades close at market price right away."],
+  closebuys:["Close all buys?","Every open buy closes at market price."],
+  closesells:["Close all sells?","Every open sell closes at market price."],
+  closewinners:["Bank the winners?","Every trade that is in profit right now closes."],
+  closelosers:["Cut the losers?","Every trade that is losing right now closes."],
+  protect:["Move stops to breakeven?","Trades far enough in profit get their stop moved to the entry price."],
+  pause:["Pause new trades?","The bot stops opening trades. Open trades are still managed."]
+};
+let status = null, updatedAt = null, channel = null, pollT = null;
+
+// ---------- server time (UTC) -> SA time ----------
+function toSA(s){ // "2026.12.11 14:45" server time = UTC
+  if(!s) return "";
+  const m = s.match(/(\d+)\.(\d+)\.(\d+) (\d+):(\d+)/); if(!m) return s;
+  const d = new Date(Date.UTC(+m[1], m[2]-1, +m[3], +m[4], +m[5]) + 2*3600e3);
+  const p = n => String(n).padStart(2,"0");
+  return `${p(d.getUTCDate())}/${p(d.getUTCMonth()+1)} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
+function saDay(s){ const t = toSA(s); return t.slice(0,5); }
+function todaySA(){ const d = new Date(Date.now() + 2*3600e3); const p=n=>String(n).padStart(2,"0"); return `${p(d.getUTCDate())}/${p(d.getUTCMonth()+1)}`; }
+
+// ---------- auth ----------
+const msg = (t, bad) => { $("msg").textContent = t; $("msg").className = bad ? "down" : "mute"; };
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(recovery){
+    const { error } = await sb.auth.updateUser({ password: $("pass").value });
+    if(error){ msg(error.message, true); return; }
+    recovery = false; $("signIn").textContent = "Sign in"; $("signUp").classList.remove("hidden"); $("forgot").classList.remove("hidden");
+    start(); return;
+  }
+  msg("Signing in…");
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+  if(error) msg(error.message, true);
+});
+$("signUp").addEventListener("click", async () => {
+  if(!$("loginForm").reportValidity()) return;
+  msg("Creating account…");
+  const { error } = await sb.auth.signUp({ email: $("email").value.trim(), password: $("pass").value, options:{ emailRedirectTo: location.href.split("#")[0] } });
+  msg(error ? error.message : "Check your email and tap the confirmation link, then sign in.", !!error);
+});
+$("forgot").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if(!email){ msg("Type your email first.", true); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
+  msg(error ? error.message : "Password reset email sent.", !!error);
+});
+$("logout").addEventListener("click", () => sb.auth.signOut());
+
+let recovery = false;
+sb.auth.onAuthStateChange((ev, session) => {
+  if(ev === "PASSWORD_RECOVERY"){
+    recovery = true; stop();
+    $("email").value = session?.user?.email || ""; $("pass").value = "";
+    $("signIn").textContent = "Save new password"; $("signUp").classList.add("hidden"); $("forgot").classList.add("hidden");
+    msg("Type your new password and save it.");
+    return;
+  }
+  if(recovery) return;
+  if(session) start(); else stop();
+});
+
+// ---------- data ----------
+async function start(){
+  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+  const { data: me } = await sb.from("app_users").select("email").limit(1);
+  if(!me || !me.length){ banner("This account isn't approved for GoldRunner yet. Ask Claude to add your email."); }
+  await loadStatus(); await loadCmds();
+  if(channel) sb.removeChannel(channel);
+  channel = sb.channel("gr")
+    .on("postgres_changes", {event:"*", schema:"public", table:"bot_status", filter:`bot=eq.${BOT}`}, p => { if(p.new && p.new.payload){ status = p.new.payload; updatedAt = new Date(p.new.updated_at); render(); } })
+    .on("postgres_changes", {event:"*", schema:"public", table:"bot_commands", filter:`bot=eq.${BOT}`}, () => loadCmds())
+    .subscribe();
+  clearInterval(pollT); pollT = setInterval(() => { loadStatus(); loadCmds(); conn(); }, 15000);
+  if(!window.__connT) window.__connT = setInterval(conn, 1000);
+}
+function stop(){
+  $("app").classList.add("hidden"); $("login").classList.remove("hidden");
+  if(channel){ sb.removeChannel(channel); channel = null; } clearInterval(pollT);
+}
+async function loadStatus(){
+  const { data, error } = await sb.from("bot_status").select("payload,updated_at").eq("bot", BOT).maybeSingle();
+  if(error){ banner("Couldn't load status: " + error.message); return; }
+  if(data){ status = data.payload; updatedAt = new Date(data.updated_at); render(); }
+  else $("thinking").textContent = "The bot hasn't connected yet. In MT5, paste the bot secret into GoldRunner's 'Bot secret' setting.";
+}
+async function loadCmds(){
+  const { data } = await sb.from("bot_commands").select("id,cmd,created_at,done_at,result").eq("bot", BOT).order("id", {ascending:false}).limit(6);
+  $("cmdLog").innerHTML = (data || []).map(c => {
+    const age = (Date.now() - new Date(c.created_at)) / 60000;
+    const st = c.done_at ? `<span class="st up">done</span>` : age > 10 ? `<span class="st down">expired</span>` : `<span class="st gold">sending…</span>`;
+    const t = new Date(c.created_at).toLocaleTimeString("en-ZA",{hour:"2-digit",minute:"2-digit"});
+    return `<li><b>${esc(NAMES[c.cmd]||c.cmd)}</b><span class="mute">${t} · ${esc(c.result || "")}</span>${st}</li>`;
+  }).join("");
+}
+async function send(cmd){
+  const { error } = await sb.from("bot_commands").insert({ bot: BOT, cmd });
+  if(error) banner("Command not sent: " + error.message); else loadCmds();
+}
+
+// ---------- render ----------
+function banner(t){ const b = $("banner"); b.textContent = t; b.classList.toggle("hidden", !t); }
+function conn(){
+  const c = $("conn");
+  if(!updatedAt){ c.className = "pill"; c.innerHTML = '<span class="dot"></span>waiting for bot'; return; }
+  const s = Math.round((Date.now() - updatedAt) / 1000);
+  const live = s < 30;
+  c.className = "pill " + (live ? "live" : "off");
+  c.innerHTML = '<span class="dot"></span>' + (live ? "Live" : "Offline · last seen " + (s < 3600 ? Math.round(s/60) + " min" : Math.round(s/3600) + " h") + " ago");
+}
+function render(){
+  const s = status; if(!s) return;
+  conn();
+  $("acct").textContent = (s.demo ? "DEMO " : "REAL ") + s.account + " · v" + s.version; $("acct").classList.remove("hidden");
+  $("equity").textContent = money(s.equity);
+  const dp = $("dayPnl"); dp.textContent = `${money(s.day_pnl, true)} today (${s.day_pct > 0 ? "+" : ""}${(+s.day_pct).toFixed(2)}%)`; dp.className = cls(s.day_pct);
+  $("bal").textContent = money(s.balance);
+  const fl = $("floating"); fl.textContent = money(s.floating, true); fl.className = cls(s.floating);
+  $("dayTrades").textContent = s.day_trades + (s.loss_streak ? ` · ${s.loss_streak} loss${s.loss_streak>1?"es":""} in a row` : "");
+  $("dayPeak").textContent = (s.day_peak_pct > 0 ? "+" : "") + (+s.day_peak_pct).toFixed(2) + "%" + (s.profit_locked ? " · locked" : "");
+  const cap = s.settings?.max_open_risk_pct || 5;
+  $("openRisk").textContent = (+s.open_risk_pct).toFixed(1) + "% of " + cap + "%";
+  $("riskBar").style.width = Math.min(100, s.open_risk_pct / cap * 100) + "%";
+
+  const warn = !s.algo_on ? "Algo Trading is OFF in MT5. The bot can't trade until it's switched on."
+    : s.paused ? "Paused: no new trades. Open trades are still managed."
+    : s.daily_gate ? "Done for today: " + s.daily_gate : "";
+  banner(warn);
+  const pb = $("pauseBtn");
+  pb.dataset.cmd = s.paused ? "resume" : "pause";
+  pb.textContent = s.paused ? "Resume trading" : "Pause new trades";
+
+  $("price").textContent = (+s.price).toFixed(2) + "  ·  spread " + (+s.spread).toFixed(2);
+  const rg = $("regime"); rg.textContent = s.regime === "TRENDING" ? "Trending: trend day mode" : s.regime === "CHOPPY" ? "Choppy: careful mode" : "Mixed";
+  rg.className = s.regime === "TRENDING" ? "gold" : s.regime === "CHOPPY" ? "down" : "";
+  $("trend").textContent = s.trend.charAt(0) + s.trend.slice(1).toLowerCase() + " (score " + s.score + ")";
+  const dl = $("dollar"); dl.textContent = s.dollar_pct == null ? "no data" : (s.dollar_pct > 0 ? "+" : "") + (+s.dollar_pct).toFixed(2) + "% " + (s.dollar_pct > 0.03 ? "(rising: bad for gold)" : s.dollar_pct < -0.03 ? "(falling: good for gold)" : "(flat)");
+  dl.className = s.dollar_pct > 0.03 ? "down" : s.dollar_pct < -0.03 ? "up" : "";
+  $("session").textContent = s.session.split(" (")[0].replace(/^./, c => c.toUpperCase());
+  $("news").textContent = s.news === "clear" ? (s.next_news ? "Next: " + s.next_news : "Clear") : s.news;
+  $("thinking").textContent = (s.reason || "").trim() || "Watching the market.";
+
+  // positions
+  const ps = s.positions || [];
+  $("posCount").textContent = ps.length ? `(${ps.length})` : "";
+  $("positions").innerHTML = ps.length ? ps.map(p => {
+    const r = +p.r, pos = Math.max(-1, Math.min(3, r));
+    const left = 25, w = Math.abs(pos) * 25;
+    const bar = `<div class="rbar" title="Progress in R: -1 = stop, 0 = entry, +3 = target"><i style="left:${pos >= 0 ? left : left - w}%;width:${w}%;background:${pos >= 0 ? "var(--up)" : "var(--down)"}"></i><i style="left:${left}%;width:1px;background:var(--mute)"></i></div>`;
+    return `<div class="trade">
+      <div><span class="side ${p.type}">${p.type.toUpperCase()}</span> ${esc(p.lots)} lots · ${esc(p.setup)}${p.riskfree ? '<span class="tag">risk-free</span>' : ""}</div>
+      <div class="pl ${cls(p.profit)}">${money(p.profit, true)}</div>
+      <div class="sub">In ${esc(p.open)} · stop ${esc(p.sl)} · target ${esc(p.tp)} · ${r >= 0 ? "+" : ""}${r.toFixed(2)}R · opened ${esc(toSA(p.opened))}</div>
+      ${bar}</div>`;
+  }).join("") : '<div class="empty">No open trades. The bot is waiting for a setup.</div>';
+
+  // history
+  const h = s.history || [];
+  const today = todaySA();
+  const net = a => a.reduce((t, x) => t + (+x.profit), 0);
+  const tday = h.filter(x => saDay(x.closed) === today);
+  const set = (id, v, isMoney) => { const e = $(id); e.textContent = isMoney ? money(v, true) : v; if(isMoney) e.className = cls(v); };
+  set("hToday", net(tday), true); set("hWeek", net(h), true);
+  $("hWin").textContent = h.length ? Math.round(h.filter(x => x.profit > 0).length / h.length * 100) + "%" : "—";
+  $("hCount").textContent = h.length;
+  const by = {};
+  h.forEach(x => { const k = x.setup || "other"; by[k] = (by[k] || 0) + (+x.profit); });
+  const max = Math.max(1, ...Object.values(by).map(Math.abs));
+  $("setups").innerHTML = Object.entries(by).sort((a,b) => b[1]-a[1]).map(([k, v]) =>
+    `<div class="srow"><span>${esc(k)}</span><div class="bar"><i style="${v >= 0 ? "left:50%" : "right:50%;left:auto"};width:${Math.abs(v)/max*50}%;background:${v >= 0 ? "var(--up)" : "var(--down)"}"></i></div><span class="v ${cls(v)}">${money(v, true)}</span></div>`).join("");
+  const EXIT = {stop:"Stop loss", target:"Target hit", bot:"Closed by bot", manual:"Closed by you"};
+  $("history").innerHTML = h.length ? h.map(x => `<tr><td>${esc(toSA(x.closed))}</td><td>${esc(x.setup || "—")}</td><td>${esc(x.lots)}</td><td>${esc(EXIT[x.exit] || x.exit)}</td><td class="n ${cls(x.profit)}">${money(x.profit, true)}</td></tr>`).join("")
+    : '<tr><td colspan="5" class="empty">No closed trades in the last 7 days.</td></tr>';
+}
+
+// ---------- controls ----------
+let pending = null;
+document.querySelectorAll("[data-cmd]").forEach(b => b.addEventListener("click", () => {
+  const cmd = b.dataset.cmd;
+  if(cmd === "resume"){ send(cmd); return; }
+  pending = cmd;
+  const [t, x] = CONFIRM[cmd];
+  $("sheetTitle").textContent = t; $("sheetText").textContent = x;
+  $("sheet").classList.remove("hidden"); $("sheetNo").focus();
+}));
+const closeSheet = () => { $("sheet").classList.add("hidden"); pending = null; };
+$("sheetNo").addEventListener("click", closeSheet);
+$("sheet").addEventListener("click", e => { if(e.target.id === "sheet") closeSheet(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeSheet(); });
+$("sheetYes").addEventListener("click", () => { const c = pending; closeSheet(); if(c) send(c); });
+
+sb.auth.getSession().then(({ data }) => { if(data.session) start(); });
+}
+</script>
+</body>
+</html>
