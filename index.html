@@ -73,14 +73,23 @@ button,input{font:inherit}
 @media(max-width:600px){#acct{order:5;flex-basis:100%;text-align:center}#app header b{font-size:18px}}
 .grid{display:grid;gap:14px;margin-top:14px}
 @media(min-width:820px){.grid.two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;padding-top:0;padding-bottom:10px}
+.tab{flex:1;max-width:200px;border:0;border-radius:10px;min-height:40px;background:#1a1712;color:var(--mute);font-weight:600;cursor:pointer}
+.tab.on{background:var(--gold);color:#1a1405}
+.tfs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:980px;margin:0 auto}
+.tf{flex:none;border:1px solid var(--line);border-radius:9px;min-height:38px;min-width:48px;padding:0 10px;background:#1a1712;color:var(--ink);font-weight:600;cursor:pointer}
+.tf.on{background:var(--gold);border-color:var(--gold);color:#1a1405}
+#tv{height:calc(100vh - 170px);min-height:420px}
+.tvnote{font-size:12px;color:var(--mute);padding:8px 16px;max-width:980px;margin:0 auto}
 </style>
 <section id="app" class="hidden">
 <header><div class="wrap">
   <b>GoldRunner</b><span id="conn" class="pill"><span class="dot"></span>connecting…</span><span id="acct" class="pill demo hidden"></span>
   <button class="btn" id="logout">Sign out</button>
-</div></header>
+</div>
+<nav class="tabs wrap"><button class="tab on" data-view="dash">Dashboard</button><button class="tab" data-view="chart">Live chart</button></nav></header>
 
-<div class="wrap">
+<div class="wrap" id="dash">
 
 <!-- HERO -->
 <style>
@@ -199,6 +208,13 @@ td.n{text-align:right;font-weight:600}
 </div>
 
 <p class="mute" style="font-size:12px;margin-top:18px">Demo account. Commands reach the bot within a few seconds while MT5 is running, and expire after 10 minutes if the bot is offline.</p>
+</div>
+
+<!-- LIVE CHART -->
+<div id="chartView" class="hidden">
+  <div class="tfs" id="tfs"></div>
+  <div id="tv"></div>
+  <div class="tvnote">Live spot gold (OANDA feed via TradingView). Exness prices can differ by a few cents.</div>
 </div>
 </section>
 
@@ -421,6 +437,39 @@ $("sheetNo").addEventListener("click", closeSheet);
 $("sheet").addEventListener("click", e => { if(e.target.id === "sheet") closeSheet(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape") closeSheet(); });
 $("sheetYes").addEventListener("click", () => { const c = pending; closeSheet(); if(c) send(c); });
+
+// ---------- live chart ----------
+const TFS = [["1","1m"],["5","5m"],["15","15m"],["60","1H"],["240","4H"],["D","Day"],["W","Week"],["M","Month"]];
+let tf = "5";
+try { tf = localStorage.getItem("gr_tf") || "5"; } catch(e) {}
+function drawTfs(){
+  $("tfs").innerHTML = TFS.map(([v, l]) => `<button class="tf${v === tf ? " on" : ""}" data-tf="${v}">${l}</button>`).join("");
+}
+function drawChart(){
+  drawTfs();
+  const box = $("tv"); box.innerHTML = "";
+  const w = document.createElement("div"); w.className = "tradingview-widget-container"; w.style.height = "100%";
+  const inner = document.createElement("div"); inner.className = "tradingview-widget-container__widget"; inner.style.height = "100%";
+  const s = document.createElement("script");
+  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"; s.async = true;
+  s.textContent = JSON.stringify({ autosize: true, symbol: "OANDA:XAUUSD", interval: tf, timezone: "Africa/Johannesburg", theme: "dark", style: "1", locale: "en",
+    backgroundColor: "#0f0d0a", gridColor: "rgba(255,255,255,0.05)", allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, calendar: false,
+    support_host: "https://www.tradingview.com" });
+  w.appendChild(inner); w.appendChild(s); box.appendChild(w);
+}
+$("tfs").addEventListener("click", e => {
+  const b = e.target.closest("[data-tf]"); if(!b) return;
+  tf = b.dataset.tf; try { localStorage.setItem("gr_tf", tf); } catch(err) {}
+  drawChart();
+});
+function showView(v){
+  $("dash").classList.toggle("hidden", v !== "dash");
+  $("chartView").classList.toggle("hidden", v !== "chart");
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.view === v));
+  if(v === "chart" && !$("tv").firstChild) drawChart();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
 
 sb.auth.getSession().then(({ data }) => { if(data.session) start(); });
 }
