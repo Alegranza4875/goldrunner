@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GoldRunner</title>
 <meta name="theme-color" content="#0f0d0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -79,7 +79,13 @@ button,input{font:inherit}
 .tfs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:980px;margin:0 auto}
 .tf{flex:none;border:1px solid var(--line);border-radius:9px;min-height:38px;min-width:48px;padding:0 10px;background:#1a1712;color:var(--ink);font-weight:600;cursor:pointer}
 .tf.on{background:var(--gold);border-color:var(--gold);color:#1a1405}
-#tv{height:calc(100vh - 170px);min-height:420px}
+#tv{height:calc(100vh - 170px);height:calc(100dvh - 170px);min-height:420px}
+.fsbtn{margin-left:auto}
+body.full header,body.full .tvnote{display:none}
+body.full #chartView{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
+body.full .tfs{max-width:none;margin:0;padding:6px 8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+body.full #tv{flex:1;height:auto;min-height:0}
+@media (orientation:landscape) and (max-height:560px){body.chart header,body.chart .tvnote{display:none}body.chart #chartView{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}body.chart .tfs{max-width:none;margin:0;padding:6px 8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}body.chart #tv{flex:1;height:auto;min-height:0}.tf{min-height:32px}}
 .tvnote{font-size:12px;color:var(--mute);padding:8px 16px;max-width:980px;margin:0 auto}
 </style>
 <section id="app" class="hidden">
@@ -443,7 +449,8 @@ const TFS = [["1","1m"],["5","5m"],["15","15m"],["60","1H"],["240","4H"],["D","D
 let tf = "5";
 try { tf = localStorage.getItem("gr_tf") || "5"; } catch(e) {}
 function drawTfs(){
-  $("tfs").innerHTML = TFS.map(([v, l]) => `<button class="tf${v === tf ? " on" : ""}" data-tf="${v}">${l}</button>`).join("");
+  $("tfs").innerHTML = TFS.map(([v, l]) => `<button class="tf${v === tf ? " on" : ""}" data-tf="${v}">${l}</button>`).join("")
+    + `<button class="tf fsbtn" id="fsBtn">${document.body.classList.contains("full") ? "Exit" : "Full screen"}</button>`;
 }
 function drawChart(){
   drawTfs();
@@ -457,7 +464,17 @@ function drawChart(){
     support_host: "https://www.tradingview.com" });
   w.appendChild(inner); w.appendChild(s); box.appendChild(w);
 }
+function setFull(on){
+  document.body.classList.toggle("full", on);
+  const fb = $("fsBtn"); if(fb) fb.textContent = on ? "Exit" : "Full screen";
+  try {
+    if(on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {})).catch(() => {});
+    if(!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch(err) {}
+}
+document.addEventListener("fullscreenchange", () => { if(!document.fullscreenElement && document.body.classList.contains("full")) setFull(false); });
 $("tfs").addEventListener("click", e => {
+  if(e.target.closest("#fsBtn")){ setFull(!document.body.classList.contains("full")); return; }
   const b = e.target.closest("[data-tf]"); if(!b) return;
   tf = b.dataset.tf; try { localStorage.setItem("gr_tf", tf); } catch(err) {}
   drawChart();
@@ -466,6 +483,8 @@ function showView(v){
   $("dash").classList.toggle("hidden", v !== "dash");
   $("chartView").classList.toggle("hidden", v !== "chart");
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.view === v));
+  document.body.classList.toggle("chart", v === "chart");
+  if(v !== "chart") setFull(false);
   if(v === "chart" && !$("tv").firstChild) drawChart();
   window.scrollTo(0, 0);
 }
