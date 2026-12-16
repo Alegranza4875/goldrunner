@@ -186,9 +186,8 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
     </div>
     <div class="card"><header><h2>Active Bots</h2></header>
       <div class="body">
-        <button class="bot" data-bot="goldrunner"><svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1a44"/><path d="M14 44 28 22l10 12 12-16" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>GoldRunner v1.60</b><small id="sub_goldrunner">Fast day trader · —</small></div><div class="r" id="day_goldrunner">—</div></button>
         <button class="bot" data-bot="goldrunner2"><svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1a44"/><path d="M10 46 24 30l10 8 20-22" fill="none" stroke="#4fc3ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="16" r="5" fill="#f2c14e"/></svg><div><b>GoldRunner 2.0</b><small id="sub_goldrunner2">1-hour trend trader · —</small></div><div class="r" id="day_goldrunner2">—</div></button>
-        <div class="mute" style="font-size:12px;margin:-2px 0 8px">Tap a bot to view it.</div>
+        
         <div class="mute" style="font-size:12.5px" id="grMode"></div>
       </div>
     </div>
@@ -327,8 +326,8 @@ body.full #tv{flex:1;height:auto;min-height:0;border-radius:0}
 {
 const URL_ = "https://kkqhzjfzvvefxrgtfags.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtrcWh6amZ6dnZlZnhyZ3RmYWdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzAyMDcsImV4cCI6MjExMjU0NjIwN30.AIIUQOExUPYOvQYxT2MGUea37Ai9ZyCcnLbm0UWIftM";
-let BOT = (function(){ try { return localStorage.getItem("gr_bot") || "goldrunner"; } catch(e){ return "goldrunner"; } })();
-const BOTS = {goldrunner:"GoldRunner v1.60", goldrunner2:"GoldRunner 2.0"};
+const BOTS = {goldrunner2:"GoldRunner 2.0"};
+let BOT = (function(){ try { const b = localStorage.getItem("gr_bot"); return BOTS[b] ? b : "goldrunner2"; } catch(e){ return "goldrunner2"; } })();
 const sb = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
