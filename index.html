@@ -141,8 +141,8 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
 .bars i.n{background:linear-gradient(180deg,#ff8a96,#b8324a)}
 .blab{display:flex;gap:12px;padding:6px 6px 0}.blab div{flex:1;text-align:center;font-size:12px;line-height:1.3}
 .blab b{display:block;font-weight:600;font-size:12.5px}
-.bot{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:linear-gradient(90deg,rgba(61,123,255,.18),rgba(61,123,255,.04));border:1px solid var(--line);border-bottom:2px solid var(--blue);margin-bottom:10px}
-.bot.off{opacity:.55;border-bottom-color:var(--line)}
+.bot{width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:linear-gradient(90deg,rgba(61,123,255,.18),rgba(61,123,255,.04));border:1px solid var(--line);border-bottom:2px solid var(--blue);margin-bottom:10px}
+.bot:not(.sel){opacity:.6;border-bottom-color:var(--line)}
 .bot b{display:block;font-size:14px}.bot small{font-size:11px;color:var(--mute)}
 .bot .r{margin-left:auto;text-align:right;font-size:13px;font-weight:600}
 .trow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(90deg,rgba(18,34,80,.7),rgba(18,34,80,.2));margin-bottom:10px}
@@ -186,8 +186,9 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
     </div>
     <div class="card"><header><h2>Active Bots</h2></header>
       <div class="body">
-        <div class="bot" id="botGR"><svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1a44"/><path d="M14 44 28 22l10 12 12-16" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>GoldRunner</b><small id="grSub">—</small></div><div class="r" id="grDay">—</div></div>
-        <div class="bot off"><svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1a1f2e"/><path d="M14 40h36M20 30l8-8 8 8 8-8" fill="none" stroke="#8d9cc4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>GoldBot</b><small>Careful bot · not connected yet</small></div><div class="r mute">Offline</div></div>
+        <button class="bot" data-bot="goldrunner"><svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1a44"/><path d="M14 44 28 22l10 12 12-16" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>GoldRunner v1.60</b><small id="sub_goldrunner">Fast day trader · —</small></div><div class="r" id="day_goldrunner">—</div></button>
+        <button class="bot" data-bot="goldrunner2"><svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1a44"/><path d="M10 46 24 30l10 8 20-22" fill="none" stroke="#4fc3ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="16" r="5" fill="#f2c14e"/></svg><div><b>GoldRunner 2.0</b><small id="sub_goldrunner2">1-hour trend trader · —</small></div><div class="r" id="day_goldrunner2">—</div></button>
+        <div class="mute" style="font-size:12px;margin:-2px 0 8px">Tap a bot to view it.</div>
         <div class="mute" style="font-size:12.5px" id="grMode"></div>
       </div>
     </div>
@@ -326,7 +327,8 @@ body.full #tv{flex:1;height:auto;min-height:0;border-radius:0}
 {
 const URL_ = "https://kkqhzjfzvvefxrgtfags.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtrcWh6amZ6dnZlZnhyZ3RmYWdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzAyMDcsImV4cCI6MjExMjU0NjIwN30.AIIUQOExUPYOvQYxT2MGUea37Ai9ZyCcnLbm0UWIftM";
-const BOT = "goldrunner";
+let BOT = (function(){ try { return localStorage.getItem("gr_bot") || "goldrunner"; } catch(e){ return "goldrunner"; } })();
+const BOTS = {goldrunner:"GoldRunner v1.60", goldrunner2:"GoldRunner 2.0"};
 const sb = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -334,7 +336,7 @@ const money = (v, sign) => v == null || isNaN(v) ? "—" : (sign && v > 0 ? "+" 
 const short = v => (v > 0 ? "+" : v < 0 ? "−" : "") + "$" + Math.abs(Math.round(v)).toLocaleString("en-ZA");
 const cls = v => v > 0 ? "up" : v < 0 ? "down" : "";
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} } };
-const SETUPS = {momentum:"Momentum",breakout:"Breakout",news:"News",spike:"Spike",pullback:"Pullback",bos:"BOS",fade:"Fade"};
+const SETUPS = {trend:"Trend",momentum:"Momentum",breakout:"Breakout",news:"News",spike:"Spike",pullback:"Pullback",bos:"BOS",fade:"Fade"};
 const setupName = s => SETUPS[(s||"").toLowerCase()] || "Earlier (no tag)";
 const NAMES = {pause:"Pause", resume:"Resume", protect:"Breakeven", closewinners:"Bank winners", closelosers:"Cut losers", closebuys:"Close buys", closesells:"Close sells", closeall:"Close all"};
 const CONFIRM = {
@@ -434,13 +436,13 @@ async function start(){
   $("app").classList.remove("hidden"); pinUi();
   const { data: me } = await sb.from("app_users").select("email").limit(1);
   if(!me || !me.length) banner("This account isn't approved for GoldRunner yet. Ask Claude to add your email.");
-  await Promise.all([loadStatus(), loadCmds(), loadTrades(), loadPrices()]);
+  await Promise.all([loadStatus(), loadCmds(), loadTrades(), loadPrices(), loadBots()]);
   if(channel) sb.removeChannel(channel);
   channel = sb.channel("gr")
     .on("postgres_changes", {event:"*", schema:"public", table:"bot_status", filter:`bot=eq.${BOT}`}, p => { if(p.new && p.new.payload){ status = p.new.payload; updatedAt = new Date(p.new.updated_at); render(); } })
     .on("postgres_changes", {event:"*", schema:"public", table:"bot_commands", filter:`bot=eq.${BOT}`}, () => loadCmds())
     .subscribe();
-  clearInterval(pollT); pollT = setInterval(() => { loadStatus(); loadCmds(); }, 15000);
+  clearInterval(pollT); pollT = setInterval(() => { loadStatus(); loadCmds(); loadBots(); }, 15000);
   setInterval(() => { loadTrades(); loadPrices(); }, 60000);
   setInterval(conn, 1000);
 }
@@ -453,8 +455,25 @@ async function loadStatus(){
   const { data, error } = await sb.from("bot_status").select("payload,updated_at").eq("bot", BOT).maybeSingle();
   if(error){ banner("Couldn't load status: " + error.message); return; }
   if(data){ status = data.payload; updatedAt = new Date(data.updated_at); render(); }
-  else $("thinking").textContent = "The bot hasn't connected yet. Paste the bot secret into GoldRunner's settings in MT5.";
+  else { $("thinking").textContent = BOTS[BOT] + " hasn't connected yet. Paste the bot secret into its settings in MT5 on the server."; $("acct").textContent = BOTS[BOT] + " · waiting for first update"; }
 }
+async function loadBots(){
+  const { data } = await sb.from("bot_status").select("bot,payload,updated_at").in("bot", Object.keys(BOTS));
+  Object.keys(BOTS).forEach(b => {
+    const row = (data || []).find(r => r.bot === b), sub = $("sub_" + b), day = $("day_" + b);
+    if(!sub) return;
+    if(!row){ sub.textContent = (b === "goldrunner2" ? "1-hour trend trader" : "Fast day trader") + " · not connected yet"; day.textContent = "—"; day.className = "r mute"; return; }
+    const live = (Date.now() - new Date(row.updated_at)) / 1000 < 60, p = row.payload || {};
+    sub.textContent = (b === "goldrunner2" ? "1-hour trend trader" : "Fast day trader") + " · " + (live ? "Live" : "Offline") + " · " + (p.day_trades || 0) + " trades today";
+    day.textContent = money(p.day_pnl, true); day.className = "r " + cls(p.day_pnl);
+  });
+  document.querySelectorAll("[data-bot]").forEach(x => x.classList.toggle("sel", x.dataset.bot === BOT));
+}
+document.querySelectorAll("[data-bot]").forEach(x => x.addEventListener("click", () => {
+  if(x.dataset.bot === BOT) return;
+  try { localStorage.setItem("gr_bot", x.dataset.bot); } catch(e){}
+  location.reload();
+}));
 async function loadTrades(){
   const { data } = await sb.from("bot_trades").select("id,closed_at,setup,lots,profit,exit").eq("bot", BOT).order("closed_at", {ascending:true}).limit(5000);
   trades = (data || []).map(t => ({...t, at: new Date(t.closed_at), profit: +t.profit}));
@@ -488,7 +507,7 @@ function conn(){
   const s = Math.round((Date.now() - updatedAt) / 1000), live = s < 30;
   c.className = "pill " + (live ? "live" : "off");
   c.innerHTML = '<span class="d"></span>' + (live ? "Live" : "Offline · " + (s < 3600 ? Math.round(s/60) + " min" : Math.round(s/3600) + " h") + " ago");
-  $("grSub").textContent = (live ? "Live" : "Offline") + (status ? " · v" + status.version + " · " + (status.day_trades || 0) + " trades today" : "");
+
 }
 function arc(cx, cy, r, a0, a1, color, w){
   const pt = a => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
@@ -498,7 +517,7 @@ function arc(cx, cy, r, a0, a1, color, w){
 function render(){
   const s = status; if(!s) return;
   conn();
-  $("acct").textContent = (s.demo ? "Demo " : "Real ") + s.account + " · GoldRunner v" + s.version;
+  $("acct").textContent = (s.demo ? "Demo " : "Real ") + s.account + " · " + BOTS[BOT] + " (v" + s.version + ")";
   $("equity").textContent = money(s.equity);
   $("bal").textContent = money(s.balance);
   const fl = $("floating"); fl.textContent = money(s.floating, true); fl.className = cls(s.floating);
@@ -512,7 +531,7 @@ function render(){
   let a = base, svg = `<circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>`;
   parts.forEach(([c, f]) => { const a1 = a + T * f - st; if(a1 > a) svg += arc(75, 75, 62, a, a1, c, 10); a += T * f; });
   $("donut").innerHTML = svg;
-  const day = $("grDay"); day.textContent = money(s.day_pnl, true); day.className = "r " + cls(s.day_pnl);
+
   $("grMode").textContent = s.paused ? "Paused: no new trades." : s.regime === "TRENDING" ? "Trend day mode: bigger targets, adds to winners." : s.regime === "CHOPPY" ? "Careful mode: choppy market, breakouts and momentum off." : "Normal mode.";
 
   const warn = !s.algo_on ? "Algo Trading is OFF in MT5. The bot can't trade until it's switched on."
